@@ -296,7 +296,7 @@
       <span class="chip" style="box-shadow:var(--shadow)"><span class="icon" style="--i:url(icons/report.svg)"></span>Signalements</span>
     </div>
   </div>
-  <div class="iconbtn filled" style="position:absolute;right:28px;bottom:296px;z-index:4;background:var(--surface-card)"><span class="icon" style="--i:url(icons/my_location.svg)"></span></div>
+  <div class="iconbtn filled" style="position:absolute;right:28px;bottom:208px;z-index:4;background:var(--surface-card)"><span class="icon" style="--i:url(icons/my_location.svg)"></span></div>
   <div class="card" style="position:absolute;left:16px;right:16px;bottom:100px;z-index:4">
     <div class="hstack">
       <div class="lead"><span class="icon" style="--i:url(icons/auto_awesome.svg)"></span></div>
@@ -304,7 +304,7 @@
       <a class="btn" href="#route-planning" style="height:44px;padding:0 16px;font-size:14px;text-decoration:none">Comparer</a>
     </div>
   </div>
-  <div class="bottom"><div data-component="ai-bar"></div></div>
+  <div class="bottom"><div class="ai-bar"><div class="input"><span class="icon" style="--i:url(icons/auto_awesome.svg)"></span>Demander à Sakina…</div><button type="button" class="ai-btn" aria-label="Ouvrir les actions" aria-haspopup="dialog"><span class="icon" style="--i:url(icons/report.svg)"></span></button></div></div>
   <div data-component="home-ind"></div>
 </div></figure>
 
@@ -360,6 +360,47 @@
   <div data-component="home-ind"></div>
 </div></figure>
 <script>
+  // Bouton d'actions de l'accueil : rouvre le volet « Que se passe-t-il ? » (copie de l'écran 10) dans l'écran 07.
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('#carte button.ai-btn');
+    const screen = document.querySelector('#carte .screen');
+    const source = document.querySelector('#signaler .screen');
+    if (!trigger || !screen || !source || screen.querySelector('[data-actions-sheet]')) return;
+    const scrim = source.querySelector('.scrim').cloneNode(true);
+    const sheet = source.querySelector('.sheet').cloneNode(true);
+    scrim.dataset.actionsSheet = '';
+    sheet.dataset.actionsSheet = '';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-label', 'Que se passe-t-il ?');
+    sheet.tabIndex = -1;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'iconbtn';
+    close.setAttribute('aria-label', 'Fermer');
+    close.style.cssText = 'position:absolute;top:8px;right:12px;border:0;background:none;color:inherit;cursor:pointer';
+    close.innerHTML = '<span class="icon" style="--i:url(icons/close.svg)"></span>';
+    sheet.prepend(close);
+    const dismiss = () => {
+      scrim.remove(); sheet.remove();
+      document.removeEventListener('keydown', onKey);
+      trigger.focus();
+    };
+    const onKey = e => {
+      if (e.key === 'Escape') return dismiss();
+      if (e.key !== 'Tab') return;
+      // Garde le focus dans le volet : on boucle aux extrémités ou si le focus en est sorti.
+      const items = [...sheet.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])')];
+      const first = items[0], last = items[items.length - 1];
+      if (!sheet.contains(document.activeElement) || (e.shiftKey && (document.activeElement === first || document.activeElement === sheet))) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    close.addEventListener('click', dismiss);
+    scrim.addEventListener('click', dismiss);
+    document.addEventListener('keydown', onKey);
+    screen.append(scrim, sheet);
+    sheet.focus();
+  });
   const routePriorities = document.querySelectorAll('#route-planning [data-route-priorities] button');
   routePriorities.forEach(button => {
     button.addEventListener('click', () => {
@@ -416,7 +457,7 @@
 </div></figure>
 
 <!-- 10 Report sheet -->
-<figure><figcaption>10 · Signaler un incident<span>volet du bas, 2 gestes</span></figcaption>
+<figure id="signaler"><figcaption>10 · Signaler un incident<span>volet du bas, 2 gestes</span></figcaption>
 <div class="screen light" data-auto-theme>
   <div class="map"><svg><use href="#map"/></svg></div>
   <div class="me" style="left:200px;top:300px"></div>

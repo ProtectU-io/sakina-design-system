@@ -246,6 +246,7 @@ a { color: var(--page-link); }
   background: var(--primary); color: var(--on-primary);
 }
 .ai-btn { box-shadow: var(--shadow); }
+button.ai-btn { border: 0; padding: 0; cursor: pointer; font: inherit; }
 
 /* Chat: received / sent bubbles, assistant message, composer */
 .bubble {
