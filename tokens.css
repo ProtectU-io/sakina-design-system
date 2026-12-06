@@ -70,7 +70,6 @@ a { color: var(--page-link); }
 .status .icons { display: flex; gap: 6px; }
 .status .icon { font-size: 18px; }
 .home-ind { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: var(--on-surface); opacity: .8; z-index: 9; }
-.fab-sos { position: absolute; right: 20px; z-index: 7; }
 
 /* Header light/dark switch */
 .theme-toggle {
@@ -214,15 +213,6 @@ a { color: var(--page-link); }
 .ai-bar { box-sizing: border-box; display: flex; align-items: center; gap: var(--s-xs); height: 84px; padding: 0 var(--s-md) 20px; }
 .ai-bar .input { flex: 1; height: 52px; box-shadow: var(--shadow); border: 0; }
 .ai-bar .input .icon { color: var(--secondary); }
-
-/* Alert FloatingActionButton (large, round, long-press) */
-.sos {
-  width: 72px; height: 72px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--alert); color: #fff; box-shadow: 0 6px 20px rgb(181 71 58 / 0.45);
-  border: 4px solid rgb(255 255 255 / 0.85);
-}
-.sos .icon { font-size: 32px; }
 
 /* Map markers */
 .marker {
