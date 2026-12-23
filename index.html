@@ -17,9 +17,24 @@
   header nav { margin-left: auto; display: flex; align-items: center; gap: 24px; }
   header nav a { color: var(--gold-light); }
   header nav a[aria-current] { text-decoration: none; opacity: .6; }
-  .grid { display: flex; flex-wrap: wrap; gap: 48px 40px; padding: 40px 48px 80px; }
+  main { padding: 32px 48px 80px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 36px; }
+  .toc a {
+    padding: 8px 14px; border-radius: var(--r-pill); background: var(--page-card);
+    color: var(--page-text); text-decoration: none; font: 500 13px/18px Inter, sans-serif;
+    box-shadow: var(--shadow-sm);
+  }
+  .toc a:hover, .toc a:focus-visible { color: var(--page-link); }
+  .flow { scroll-margin-top: 24px; }
+  .flow + .flow { margin-top: 56px; }
+  .flow h2 { margin: 0 0 20px; font: 600 22px/28px Inter, sans-serif; }
+  .grid { display: flex; flex-wrap: wrap; gap: 48px 40px; }
   /* One mockup per row on mobile; "safe" keeps the left edge reachable when the 390 px screen is wider than the viewport */
-  @media (max-width: 720px) { .grid { justify-content: safe center; padding: 24px 16px 64px; } }
+  @media (max-width: 720px) {
+    main { padding: 24px 16px 64px; }
+    .grid { justify-content: safe center; }
+  }
+  figure[id], .screen[id] { scroll-margin-top: 24px; }
   figure { margin: 0; }
   figcaption { margin-bottom: 12px; font: 600 15px/20px Inter, sans-serif; }
   figcaption span { display: block; font-weight: 500; font-size: 12px; color: var(--page-muted); }
@@ -131,7 +146,21 @@
 
 <p data-components-status role="status">Chargement des composants…</p>
 <noscript><p>JavaScript est nécessaire pour afficher les composants partagés.</p></noscript>
-<main data-components-pending class="grid">
+<main data-components-pending>
+<nav class="toc" aria-label="Parcours">
+  <a href="#parcours-connexion">Connexion et première utilisation</a>
+  <a href="#parcours-carte">Carte et menu</a>
+  <a href="#parcours-itineraires">Itinéraires</a>
+  <a href="#parcours-assistant-signalement">Signalement : avec l’assistant ou manuel</a>
+  <a href="#parcours-alerte">Alerte</a>
+  <a href="#parcours-lieux">Lieux de confiance</a>
+  <a href="#parcours-proches">Mes proches</a>
+  <a href="#parcours-profil">Profil et confidentialité</a>
+</nav>
+
+<section class="flow" id="parcours-connexion" aria-labelledby="titre-connexion">
+<h2 id="titre-connexion">Connexion et première utilisation</h2>
+<div class="grid">
 
 <!-- 01 Splash -->
 <figure><figcaption>01 · Splash<span>logo vertical bicolore (clair) ou or (sombre)</span></figcaption>
@@ -274,6 +303,13 @@
   <div data-component="home-ind"></div>
 </div></figure>
 
+</div>
+</section>
+
+<section class="flow" id="parcours-carte" aria-labelledby="titre-carte">
+<h2 id="titre-carte">Carte et menu</h2>
+<div class="grid">
+
 <!-- 07 Map home -->
 <figure id="carte"><figcaption>07 · Carte (accueil)<span>carte autonome · assistant à la demande</span></figcaption>
 <div class="screen light" data-auto-theme>
@@ -318,6 +354,13 @@
   <div data-component="home-ind"></div>
 </div></figure>
 
+</div>
+</section>
+
+<section class="flow" id="parcours-itineraires" aria-labelledby="titre-itineraires">
+<h2 id="titre-itineraires">Itinéraires</h2>
+<div class="grid">
+
 <!-- 08 Route planning -->
 <figure><figcaption>08 · Itinéraire<span>2 trajets comparés · priorité pour ce trajet</span></figcaption>
 <div class="screen light" id="route-planning" data-auto-theme>
@@ -359,59 +402,6 @@
   </div>
   <div data-component="home-ind"></div>
 </div></figure>
-<script>
-  // Bouton d'actions de l'accueil : rouvre le volet « Que se passe-t-il ? » (copie de l'écran 10) dans l'écran 07.
-  document.addEventListener('click', event => {
-    const trigger = event.target.closest('#carte button.ai-btn');
-    const screen = document.querySelector('#carte .screen');
-    const source = document.querySelector('#signaler .screen');
-    if (!trigger || !screen || !source || screen.querySelector('[data-actions-sheet]')) return;
-    const scrim = source.querySelector('.scrim').cloneNode(true);
-    const sheet = source.querySelector('.sheet').cloneNode(true);
-    scrim.dataset.actionsSheet = '';
-    sheet.dataset.actionsSheet = '';
-    sheet.setAttribute('role', 'dialog');
-    sheet.setAttribute('aria-modal', 'true');
-    sheet.setAttribute('aria-label', 'Que se passe-t-il ?');
-    sheet.tabIndex = -1;
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'iconbtn';
-    close.setAttribute('aria-label', 'Fermer');
-    close.style.cssText = 'position:absolute;top:8px;right:12px;border:0;background:none;color:inherit;cursor:pointer';
-    close.innerHTML = '<span class="icon" style="--i:url(icons/close.svg)"></span>';
-    sheet.prepend(close);
-    const dismiss = () => {
-      scrim.remove(); sheet.remove();
-      document.removeEventListener('keydown', onKey);
-      trigger.focus();
-    };
-    const onKey = e => {
-      if (e.key === 'Escape') return dismiss();
-      if (e.key !== 'Tab') return;
-      // Garde le focus dans le volet : on boucle aux extrémités ou si le focus en est sorti.
-      const items = [...sheet.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])')];
-      const first = items[0], last = items[items.length - 1];
-      if (!sheet.contains(document.activeElement) || (e.shiftKey && (document.activeElement === first || document.activeElement === sheet))) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    };
-    close.addEventListener('click', dismiss);
-    scrim.addEventListener('click', dismiss);
-    document.addEventListener('keydown', onKey);
-    screen.append(scrim, sheet);
-    sheet.focus();
-  });
-  const routePriorities = document.querySelectorAll('#route-planning [data-route-priorities] button');
-  routePriorities.forEach(button => {
-    button.addEventListener('click', () => {
-      routePriorities.forEach(priority => {
-        const selected = priority === button;
-        priority.classList.toggle('selected', selected);
-        priority.setAttribute('aria-pressed', String(selected));
-      });
-    });
-  });
-</script>
 
 <!-- 08b Route planning, no lighting data -->
 <figure><figcaption>08b · Itinéraire sans données<span>aucune préférence affichée</span></figcaption>
@@ -456,8 +446,38 @@
   <div data-component="home-ind"></div>
 </div></figure>
 
+</div>
+</section>
+
+<section class="flow" id="parcours-assistant-signalement" aria-labelledby="titre-assistant-signalement">
+<h2 id="titre-assistant-signalement">Signalement : avec l’assistant ou manuel</h2>
+<div class="grid">
+
+<!-- 15 AI assistant -->
+<figure id="assistant"><figcaption>15 · Signalement avec l’assistant<span>Assistant Sakina · conversation à la demande, dit quand il ne sait pas</span></figcaption>
+<div class="screen light" data-auto-theme>
+  <div data-component="status" data-time="9:41"></div>
+  <div class="appbar" style="padding:0 12px">
+    <a class="iconbtn" href="#carte" aria-label="Retour à la carte" style="color:var(--on-surface)"><span class="icon" style="--i:url(icons/arrow_back.svg)"></span></a>
+    <div data-component="ai-btn" style="box-shadow:none"></div>
+    <div class="grow"><div class="title-m">Assistant Sakina</div><div class="body-s muted">IA · à votre demande</div></div>
+  </div>
+  <div class="body stack" style="gap:10px;padding-top:8px">
+    <div class="bubble mine">Je découvre le quartier. Quel trajet choisir ?</div>
+    <div data-component="ai-msg"><span slot="message">18 min : mieux éclairé. 14 min : plus direct. Que préférez-vous ?<br><span class="body-s muted">Mairie · 20:00</span></span><div slot="actions"><button class="btn outline" style="height:44px">Plus éclairé</button><button class="btn outline" style="height:44px">Plus rapide</button></div></div>
+    <div class="bubble mine">Et la rue d’après ?</div>
+    <div data-component="ai-msg"><span slot="message">Je n’ai pas de données d’éclairage pour cette rue. Je ne peux pas vous conseiller.</span></div>
+  </div>
+  <div class="hstack" style="padding:12px 16px 0;gap:8px">
+    <a class="btn outline grow" href="#carte" style="height:44px;padding:0 12px;font-size:14px;text-decoration:none">Carte</a>
+    <button class="btn outline grow" style="height:44px;padding:0 12px;font-size:14px">Partager</button>
+  </div>
+  <div data-component="composer" style="padding:8px 16px 34px" data-placeholder="Posez votre question…" data-send-label="Envoyer"></div>
+  <div data-component="home-ind"></div>
+</div></figure>
+
 <!-- 10 Report sheet -->
-<figure id="signaler"><figcaption>10 · Signaler un incident<span>volet du bas, 2 gestes</span></figcaption>
+<figure id="signaler"><figcaption>10 · Signalement manuel<span>volet du bas, 2 gestes</span></figcaption>
 <div class="screen light" data-auto-theme>
   <div class="map"><svg><use href="#map"/></svg></div>
   <div class="me" style="left:200px;top:300px"></div>
@@ -479,6 +499,13 @@
   </div>
   <div data-component="home-ind"></div>
 </div></figure>
+
+</div>
+</section>
+
+<section class="flow" id="parcours-alerte" aria-labelledby="titre-alerte">
+<h2 id="titre-alerte">Alerte</h2>
+<div class="grid">
 
 <!-- 11 Alert countdown -->
 <figure><figcaption>11 · Alerte : compte à rebours<span>après appui long 2 s · annulable 5 s</span></figcaption>
@@ -573,28 +600,12 @@
   <div data-component="home-ind"></div>
 </div></figure>
 
-<!-- 15 AI assistant -->
-<figure id="assistant"><figcaption>15 · Assistant Sakina<span>conversation à la demande · dit quand il ne sait pas</span></figcaption>
-<div class="screen light" data-auto-theme>
-  <div data-component="status" data-time="9:41"></div>
-  <div class="appbar" style="padding:0 12px">
-    <a class="iconbtn" href="#carte" aria-label="Retour à la carte" style="color:var(--on-surface)"><span class="icon" style="--i:url(icons/arrow_back.svg)"></span></a>
-    <div data-component="ai-btn" style="box-shadow:none"></div>
-    <div class="grow"><div class="title-m">Assistant Sakina</div><div class="body-s muted">IA · à votre demande</div></div>
-  </div>
-  <div class="body stack" style="gap:10px;padding-top:8px">
-    <div class="bubble mine">Je découvre le quartier. Quel trajet choisir ?</div>
-    <div data-component="ai-msg"><span slot="message">18 min : mieux éclairé. 14 min : plus direct. Que préférez-vous ?<br><span class="body-s muted">Mairie · 20:00</span></span><div slot="actions"><button class="btn outline" style="height:44px">Plus éclairé</button><button class="btn outline" style="height:44px">Plus rapide</button></div></div>
-    <div class="bubble mine">Et la rue d’après ?</div>
-    <div data-component="ai-msg"><span slot="message">Je n’ai pas de données d’éclairage pour cette rue. Je ne peux pas vous conseiller.</span></div>
-  </div>
-  <div class="hstack" style="padding:12px 16px 0;gap:8px">
-    <a class="btn outline grow" href="#carte" style="height:44px;padding:0 12px;font-size:14px;text-decoration:none">Carte</a>
-    <button class="btn outline grow" style="height:44px;padding:0 12px;font-size:14px">Partager</button>
-  </div>
-  <div data-component="composer" style="padding:8px 16px 34px" data-placeholder="Posez votre question…" data-send-label="Envoyer"></div>
-  <div data-component="home-ind"></div>
-</div></figure>
+</div>
+</section>
+
+<section class="flow" id="parcours-lieux" aria-labelledby="titre-lieux">
+<h2 id="titre-lieux">Lieux de confiance</h2>
+<div class="grid">
 
 <!-- 16 Places list -->
 <figure id="lieux"><figcaption>16 · Lieux de confiance<span>ouvert depuis le menu · retour vers la carte</span></figcaption>
@@ -647,6 +658,13 @@
   <div data-component="home-ind"></div>
 </div></figure>
 
+</div>
+</section>
+
+<section class="flow" id="parcours-proches" aria-labelledby="titre-proches">
+<h2 id="titre-proches">Mes proches</h2>
+<div class="grid">
+
 <!-- 18 Trusted contacts -->
 <figure id="proches"><figcaption>18 · Mes proches<span>ouvert depuis le menu · retour vers la carte</span></figcaption>
 <div class="screen light" data-auto-theme>
@@ -670,6 +688,13 @@
   </div>
   <div data-component="home-ind"></div>
 </div></figure>
+
+</div>
+</section>
+
+<section class="flow" id="parcours-profil" aria-labelledby="titre-profil">
+<h2 id="titre-profil">Profil et confidentialité</h2>
+<div class="grid">
 
 <!-- 19 Profile -->
 <figure id="profil"><figcaption>19 · Profil et confidentialité<span>Réglages ou en-tête du menu · retour vers la carte</span></figcaption>
@@ -738,7 +763,63 @@
   <div data-component="home-ind"></div>
 </div></figure>
 
+</div>
+</section>
+
 </main>
+<script>
+  // Bouton d'actions de l'accueil : rouvre le volet « Que se passe-t-il ? » (copie de l'écran 10) dans l'écran 07.
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('#carte button.ai-btn');
+    const screen = document.querySelector('#carte .screen');
+    const source = document.querySelector('#signaler .screen');
+    if (!trigger || !screen || !source || screen.querySelector('[data-actions-sheet]')) return;
+    const scrim = source.querySelector('.scrim').cloneNode(true);
+    const sheet = source.querySelector('.sheet').cloneNode(true);
+    scrim.dataset.actionsSheet = '';
+    sheet.dataset.actionsSheet = '';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-label', 'Que se passe-t-il ?');
+    sheet.tabIndex = -1;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'iconbtn';
+    close.setAttribute('aria-label', 'Fermer');
+    close.style.cssText = 'position:absolute;top:8px;right:12px;border:0;background:none;color:inherit;cursor:pointer';
+    close.innerHTML = '<span class="icon" style="--i:url(icons/close.svg)"></span>';
+    sheet.prepend(close);
+    const dismiss = () => {
+      scrim.remove(); sheet.remove();
+      document.removeEventListener('keydown', onKey);
+      trigger.focus();
+    };
+    const onKey = e => {
+      if (e.key === 'Escape') return dismiss();
+      if (e.key !== 'Tab') return;
+      // Garde le focus dans le volet : on boucle aux extrémités ou si le focus en est sorti.
+      const items = [...sheet.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])')];
+      const first = items[0], last = items[items.length - 1];
+      if (!sheet.contains(document.activeElement) || (e.shiftKey && (document.activeElement === first || document.activeElement === sheet))) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    close.addEventListener('click', dismiss);
+    scrim.addEventListener('click', dismiss);
+    document.addEventListener('keydown', onKey);
+    screen.append(scrim, sheet);
+    sheet.focus();
+  });
+  const routePriorities = document.querySelectorAll('#route-planning [data-route-priorities] button');
+  routePriorities.forEach(button => {
+    button.addEventListener('click', () => {
+      routePriorities.forEach(priority => {
+        const selected = priority === button;
+        priority.classList.toggle('selected', selected);
+        priority.setAttribute('aria-pressed', String(selected));
+      });
+    });
+  });
+</script>
 <script src="theme.js"></script>
 <script src="components.js"></script>
 </body>
